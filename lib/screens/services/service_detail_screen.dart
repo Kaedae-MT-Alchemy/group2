@@ -193,7 +193,7 @@ class _RelatedCourses extends StatelessWidget {
                       delay: Motion.stagger * i,
                       child: SizedBox(
                         width: w,
-                        height: 360,
+                        height: 420,
                         child: MouseRegion(
                           cursor: SystemMouseCursors.click,
                           child: Tappable(

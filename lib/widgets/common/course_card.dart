@@ -16,7 +16,7 @@ final gbp = NumberFormat.currency(
   decimalDigits: 0,
 );
 
-/// Course summary: artwork, level, title and duration / price.
+/// Course summary: artwork, level, title, description and duration / price.
 ///
 /// CONTAINER (card): the Container draws the white card surface, hairline
 /// border and rounded corners that group one course's details.
@@ -57,6 +57,15 @@ class CourseCard extends StatelessWidget {
                     Text(
                       course.title,
                       style: AppText.h3.copyWith(fontSize: 21),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    const SizedBox(height: Space.xs),
+                    // What the course is about, so courses can be told apart
+                    // without opening each one.
+                    Text(
+                      course.summary,
+                      style: AppText.bodyMuted,
                       maxLines: 3,
                       overflow: TextOverflow.ellipsis,
                     ),

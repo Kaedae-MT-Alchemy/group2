@@ -10,13 +10,14 @@ import '../../../widgets/common/alchemy_button.dart';
 import '../../../widgets/common/glass_panel.dart';
 import '../../../widgets/common/reveal.dart';
 import '../../../widgets/layout/content_frame.dart';
-import '../../../widgets/media/hero_video.dart';
+import '../../../widgets/media/knowledge_network.dart';
 
 /// Full-bleed hero. The media layer zooms and fades as the page scrolls,
 /// pulling the visitor "through" it into Services.
 ///
-/// The media is the looping muted [HeroVideo] (Remotion crimson ink), with
-/// its poster still shown until playback starts or under reduced motion.
+/// The media is [KnowledgeNetwork]: a brain drawn as a neural network, with
+/// thoughts travelling along its connections and ideas rising out of it.
+/// Under reduced motion it paints a still frame.
 class HomeHero extends StatelessWidget {
   const HomeHero({super.key, required this.scroll, required this.height});
 
@@ -30,7 +31,7 @@ class HomeHero extends StatelessWidget {
     // Short viewports (landscape phones): tighten the panel offset so it fits.
     final short = height < 700;
 
-    const media = HeroVideo();
+    const media = KnowledgeNetwork();
 
     return SizedBox(
       height: height,
@@ -45,7 +46,7 @@ class HomeHero extends StatelessWidget {
                     builder: (context, child) {
                       final offset = scroll.hasClients ? scroll.offset : 0.0;
                       final t = (offset / (height * 0.9)).clamp(0.0, 1.0);
-                      // Zoom-through: the ink grows towards the viewer and dissolves.
+                      // Zoom-through: the network grows towards the viewer and dissolves.
                       return Opacity(
                         opacity: 1 - t * 0.85,
                         child: Transform.scale(

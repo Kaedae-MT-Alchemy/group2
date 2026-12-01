@@ -170,6 +170,12 @@ class _AssignedCardState extends State<_AssignedCard> {
               children: [
                 Text(widget.course.title, style: AppText.h4),
                 Text(
+                  widget.course.summary,
+                  style: AppText.bodyMuted,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                Text(
                   '${widget.course.modules.length} lessons · assigned by your organisation',
                   style: AppText.small,
                 ),
@@ -220,6 +226,13 @@ class _EnrolmentCard extends StatelessWidget {
             const SizedBox(width: Space.sm),
             StatusChip(status: status),
           ],
+        ),
+        const SizedBox(height: Space.xxs),
+        Text(
+          course.summary,
+          style: AppText.bodyMuted,
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
         ),
         const SizedBox(height: Space.xxs),
         Text(

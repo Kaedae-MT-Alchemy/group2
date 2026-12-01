@@ -41,7 +41,7 @@ class _UpskillingScreenState extends State<UpskillingScreen> {
   CourseLevel? _level; // null = all levels
   String _query = '';
 
-  static const _cardHeight = 400.0;
+  static const _cardHeight = 440.0;
   static const _gap = Space.lg;
 
   List<Course> get _filtered => context

@@ -44,7 +44,7 @@ class CourseRow extends StatelessWidget {
           const SizedBox(height: Space.xxl),
           Reveal(
             child: SizedBox(
-              height: 360,
+              height: 420,
               child: CarouselView(
                 itemExtent: compact ? 290 : 340,
                 shrinkExtent: compact ? 290 : 340,
