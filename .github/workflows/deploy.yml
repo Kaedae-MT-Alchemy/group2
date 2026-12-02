@@ -1,6 +1,8 @@
-# Builds the Flutter web app and publishes it to GitHub Pages.
+# Builds the Flutter web app and publishes it to GitHub Pages through the
+# gh-pages branch, which only needs write access to the repository.
 # Site: https://<owner>.github.io/<repo>/  (for this repo: kaedae-mt-alchemy.github.io/group2/)
-# One-time setup: Settings > Pages > Build and deployment > Source: GitHub Actions.
+# If the site does not appear after the first run, a repository admin sets
+# Settings > Pages > Build and deployment > Source: Deploy from a branch, gh-pages, / (root).
 name: Deploy to GitHub Pages
 
 on:
@@ -9,11 +11,9 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
-  pages: write
-  id-token: write
+  contents: write # push the built site to the gh-pages branch
 
-# Only one deployment at a time; a newer push replaces a queued one.
+# Only one deployment at a time; a newer push waits for the current one.
 concurrency:
   group: pages
   cancel-in-progress: false
@@ -25,8 +25,8 @@ env:
   PAYPAL_ENV: ${{ vars.PAYPAL_ENV || 'sandbox' }}
 
 jobs:
-  build:
-    name: Build web app
+  deploy:
+    name: Build and publish
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -57,19 +57,11 @@ jobs:
           cp build/web/index.html build/web/404.html
           touch build/web/.nojekyll
 
-      - name: Upload the site
-        uses: actions/upload-pages-artifact@v3
+      - name: Publish to the gh-pages branch
+        uses: peaceiris/actions-gh-pages@v4
         with:
-          path: build/web
-
-  deploy:
-    name: Publish to GitHub Pages
-    needs: build
-    runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - name: Deploy
-        id: deployment
-        uses: actions/deploy-pages@v4
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: build/web
+          publish_branch: gh-pages
+          force_orphan: true # keep only the latest build, not every old one
+          commit_message: Deploy ${{ github.sha }}
