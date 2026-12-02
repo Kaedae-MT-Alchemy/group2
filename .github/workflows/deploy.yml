@@ -1,0 +1,75 @@
+# Builds the Flutter web app and publishes it to GitHub Pages.
+# Site: https://<owner>.github.io/<repo>/  (for this repo: kaedae-mt-alchemy.github.io/group2/)
+# One-time setup: Settings > Pages > Build and deployment > Source: GitHub Actions.
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Only one deployment at a time; a newer push replaces a queued one.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+env:
+  # Public PayPal sandbox Client ID (safe to publish; never put the Secret here).
+  # Override with a repository variable named PAYPAL_CLIENT_ID if needed.
+  PAYPAL_CLIENT_ID: ${{ vars.PAYPAL_CLIENT_ID || 'AbXjWOuU_S1MYaFPTQ2PNxBhuQQjArM-8R6o1a0ORfJbzMO0g7XasSIs1tbixM50XZ_yuEUmM2xNfVCY' }}
+  PAYPAL_ENV: ${{ vars.PAYPAL_ENV || 'sandbox' }}
+
+jobs:
+  build:
+    name: Build web app
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v4
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.47.6
+          cache: true
+
+      - name: Get packages
+        run: flutter pub get
+
+      - name: Build for GitHub Pages
+        run: |
+          BASE="/${{ github.event.repository.name }}/"
+          flutter build web --release \
+            --base-href "$BASE" \
+            --dart-define=SITE_BASE="$BASE" \
+            --dart-define=RAG_URL= \
+            --dart-define=PAYPAL_CLIENT_ID="$PAYPAL_CLIENT_ID" \
+            --dart-define=PAYPAL_ENV="$PAYPAL_ENV"
+          # GitHub Pages has no server-side routing: serving index.html as the
+          # 404 page lets deep links such as /group2/store load the app.
+          cp build/web/index.html build/web/404.html
+          touch build/web/.nojekyll
+
+      - name: Upload the site
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: build/web
+
+  deploy:
+    name: Publish to GitHub Pages
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@v4
