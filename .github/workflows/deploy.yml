@@ -29,6 +29,10 @@ jobs:
     name: Build and publish
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    # Shows the site link under the green tick on the run page.
+    environment:
+      name: github-pages
+      url: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/
     steps:
       - name: Check out the code
         uses: actions/checkout@v4
@@ -65,3 +69,17 @@ jobs:
           publish_branch: gh-pages
           force_orphan: true # keep only the latest build, not every old one
           commit_message: Deploy ${{ github.sha }}
+
+      - name: Show the site link
+        run: |
+          OWNER="$(echo '${{ github.repository_owner }}' | tr '[:upper:]' '[:lower:]')"
+          URL="https://${OWNER}.github.io/${{ github.event.repository.name }}/"
+          echo "Site: $URL"
+          {
+            echo "### Website published"
+            echo ""
+            echo "**Live site:** $URL"
+            echo ""
+            echo "It can take a minute to update. If it shows 404, GitHub Pages is not switched on yet:"
+            echo "Settings > Pages > Deploy from a branch > gh-pages > / (root)."
+          } >> "$GITHUB_STEP_SUMMARY"
